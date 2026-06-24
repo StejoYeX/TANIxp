@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TANI-XP | Sistem Agrikultur Presisi</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Utilitas penyembunyi elemen dan hilangkan scrollbar */
+    .hidden-screen { display: none !important; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body {
+      background-color: #f8fafc;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: .2px;
+    }
+
+    .premium-card{
+      background:white;
+      border:1px solid #e2e8f0;
+      box-shadow:0 10px 25px rgba(15,23,42,.06),0 4px 10px rgba(15,23,42,.03);
+      border-radius:1.5rem;
+    }
+
+    .display-font{
+      font-family:'Cinzel', serif;
+      font-weight:700;
+      letter-spacing:2px;
+      text-transform:uppercase;
+    }
+
+    .brand-title{
+      font-family:'Cinzel', serif;
+      font-weight:800;
+      letter-spacing:4px;
+      text-transform:uppercase;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      border-radius: 1rem;
+      box-sizing: border-box;
+      transition: all .2s ease;
+    }
+
+    button {
+      min-height: 3.2rem;
+    }
+
+    input {
+      min-height: 3.2rem;
+      padding: 1rem;
+    }
+
+    .premium-card{
+      background:white;
+      border:1px solid #e2e8f0;
+      box-shadow:0 10px 25px rgba(15,23,42,.06),0 4px 10px rgba(15,23,42,.03);
+      border-radius:1.5rem;
+    }
+
+    .sensor-number{
+      font-size:1.6rem;
+      font-weight:800;
+      letter-spacing:1px;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full bg-slate-50 flex justify-center items-center p-3 sm:p-4">
+  <div class="w-full max-w-screen-sm md:max-w-4xl h-full">
+
+    <div id="modal-edit-land" class="hidden-screen fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl w-full max-w-sm p-8 shadow-2xl">
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-100">
+          <h2 class="display-font text-2xl text-slate-900">Ubah Lahan</h2>
+          <button onclick="closeEditLandModal()" class="text-slate-400 hover:text-slate-600">
+            <i data-feather="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+        <form onsubmit="handleEditLand(event)" class="space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Nama Lahan</label>
+            <input id="edit-land-name" type="text" placeholder="Nama lahan" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-2xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Nama Tanaman</label>
+            <input id="edit-crop-name" type="text" placeholder="Nama tanaman" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-2xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button type="button" onclick="closeEditLandModal()" class="px-4 py-3 bg-slate-100 text-slate-700 rounded-2xl font-bold text-sm hover:bg-slate-200 transition">
+              Batal
+            </button>
+            <button type="submit" class="px-4 py-3 bg-emerald-600 text-white rounded-2xl font-bold text-sm hover:bg-emerald-700 transition">
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    
+    <div id="toast-notification" class="hidden-screen absolute top-8 left-1/2 transform -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full text-sm font-bold shadow-xl transition-all w-11/12 text-center flex items-center justify-center space-x-3 opacity-0 transition-opacity duration-300">
+      <i data-feather="check-circle" class="text-emerald-400 w-4 h-4"></i>
+      <span id="toast-message">Notifikasi</span>
+    </div>
+
+    <div id="screen-splash" class="flex flex-col items-center justify-center h-full bg-slate-900 text-white p-6 relative">
+      <div class="animate-pulse mb-8">
+        <i data-feather="cpu" class="text-emerald-400 w-14 h-14" stroke-width="1.5"></i>
+      </div>
+      <h1 class="brand-title text-5xl text-white mb-3">TANI-XP</h1>
+      <p class="text-slate-400 text-center text-sm font-semibold tracking-wide uppercase">Sistem Agrikultur Presisi</p>
+    </div>
+
+    <div id="screen-onboarding" class="hidden-screen flex flex-col h-full bg-white">
+      <div class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 text-center">
+        <i data-feather="activity" class="text-emerald-600 w-16 h-16 mb-8" stroke-width="1.5"></i>
+        <h2 class="display-font text-3xl text-slate-900 mb-4">Pemantauan Aktual</h2>
+        <p class="text-slate-500 text-base leading-relaxed">Pantau metrik lahan secara real-time untuk meminimalisasi risiko operasional.</p>
+      </div>
+      <div class="p-6 sm:p-8 pb-12 space-y-3">
+        <button onclick="showScreen('screen-signup')" class="w-full bg-emerald-600 text-white py-3 sm:py-4 rounded-2xl font-bold text-sm hover:bg-emerald-700 transition">
+          Daftar Akun Baru
+        </button>
+        <button onclick="showScreen('screen-auth')" class="w-full bg-slate-900 text-white py-3 sm:py-4 rounded-2xl font-bold text-sm hover:bg-slate-800 transition">
+          Masuk Akun
+        </button>
+      </div>
+    </div>
+
+    <div id="screen-signup" class="hidden-screen flex flex-col h-full bg-slate-50 p-5 sm:p-8">
+      <button onclick="showScreen('screen-onboarding')" class="mb-6 flex items-center text-slate-600 hover:text-slate-900 transition">
+        <i data-feather="arrow-left" class="w-5 h-5 mr-2"></i>
+        <span class="font-bold text-sm">Kembali</span>
+      </button>
+      <div class="mb-12">
+        <i data-feather="user-plus" class="text-emerald-600 w-12 h-12 mb-6" stroke-width="1.5"></i>
+        <h1 class="display-font text-3xl text-slate-900 mb-2">Pendaftaran Baru</h1>
+        <p class="text-slate-500 text-base">Buat akun untuk mulai bercocok tanam.</p>
+      </div>
+      <form onsubmit="handleSignup(event)" class="space-y-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Nama Lengkap</label>
+          <input id="signup-name" type="text" placeholder="Masukan nama Anda" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Email</label>
+          <input id="signup-email" type="email" placeholder="nama@tanixp.edu" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Kata Sandi</label>
+          <input id="signup-password" type="password" placeholder="Minimal 6 karakter" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold text-base hover:bg-emerald-700 transition mt-4">
+          Daftar Akun
+        </button>
+      </form>
+      <p class="text-center text-sm text-slate-500 mt-8">Sudah punya akun? <button onclick="showScreen('screen-auth')" class="text-emerald-600 font-bold hover:underline">Masuk di sini</button></p>
+    </div>
+
+    <div id="screen-setup-land" class="hidden-screen flex flex-col h-full bg-slate-50 p-5 sm:p-8">
+      <div class="mb-12">
+        <i data-feather="leaf" class="text-emerald-600 w-12 h-12 mb-6" stroke-width="1.5"></i>
+        <h1 class="display-font text-3xl text-slate-900 mb-2">Setup Lahan Pertama</h1>
+        <p class="text-slate-500 text-base">Siapkan lahan Anda untuk mulai memantau.</p>
+      </div>
+      <form onsubmit="handleSetupLand(event)" class="space-y-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Nama Lahan</label>
+          <input id="setup-land-name" type="text" placeholder="Contoh: Lahan Jagung" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Nama Tanaman</label>
+          <input id="setup-crop-name" type="text" placeholder="Contoh: Zea mays (Jagung)" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold text-base hover:bg-emerald-700 transition mt-4">
+          Lanjutkan ke Dashboard
+        </button>
+      </form>
+    </div>
+
+    <div id="screen-auth" class="hidden-screen flex flex-col h-full bg-slate-50 p-5 sm:p-8">
+      <button onclick="showScreen('screen-onboarding')" class="mb-6 flex items-center text-slate-600 hover:text-slate-900 transition">
+        <i data-feather="arrow-left" class="w-5 h-5 mr-2"></i>
+        <span class="font-bold text-sm">Kembali</span>
+      </button>
+      <div class="mb-12">
+        <i data-feather="shield" class="text-emerald-600 w-12 h-12 mb-6" stroke-width="1.5"></i>
+        <h1 class="display-font text-3xl text-slate-900 mb-2">Masuk Akun</h1>
+        <p class="text-slate-500 text-base">Masukan kredensial untuk akses telemetri.</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Email</label>
+          <input id="login-email" type="email" placeholder="nama@tanixp.edu" oninput="clearLoginError()" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-2">Kata Sandi</label>
+          <input id="login-password" type="password" placeholder="Masukan kata sandi Anda" oninput="clearLoginError()" class="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-xl text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+        </div>
+        <p id="login-error" class="hidden-screen text-red-600 text-sm mt-2"></p>
+        <button type="submit" class="w-full bg-emerald-600 text-white py-4 rounded-xl font-bold text-base hover:bg-emerald-700 transition mt-4">
+          Autentikasi Kredensial
+        </button>
+      </form>
+      <p class="text-center text-sm text-slate-500 mt-8">Belum punya akun? <button onclick="showScreen('screen-signup')" class="text-emerald-600 font-bold hover:underline">Daftar di sini</button></p>
+    </div>
+
+    <div id="screen-main" class="hidden-screen flex flex-col h-full relative bg-slate-50">
+      
+      <header class="bg-white px-4 sm:px-6 pt-5 pb-5 sm:pt-6 sm:pb-6 z-10 sticky top-0 shadow-sm border-b border-slate-100">
+        <div class="flex justify-between items-center">
+          <div class="flex-1">
+            <h1 class="display-font text-2xl text-slate-900" id="header-username">Petani Agrikultur</h1>
+            <p class="text-xs text-slate-500 font-semibold uppercase tracking-wide mt-1">Manajemen Lahan</p>
+          </div>
+          <button class="p-2 bg-slate-50 rounded-full text-slate-600 hover:bg-slate-100 transition">
+            <i data-feather="bell" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 overflow-y-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-28 hide-scrollbar">
+        
+        <div id="tab-dashboard" class="space-y-4">
+          <!-- Level Bar Section -->
+          <div class="premium-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm mb-1">
+                  <i data-feather="award" class="inline text-amber-500 w-4 h-4 mr-2"></i>
+                  <span id="ui-level-name">Petani pemula</span>
+                </h3>
+              </div>
+              <div class="text-right">
+                <p id="ui-xp-text" class="text-lg font-bold text-slate-900 tabular-nums">0/1000</p>
+                <p class="text-xs text-slate-400 font-semibold">XP</p>
+              </div>
+            </div>
+            <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-amber-400 to-amber-500 transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Land Section Header with Add Button -->
+          <div class="flex items-center justify-between mt-6 mb-3">
+            <h3 class="font-bold text-slate-900 text-base flex items-center">
+              <i data-feather="map-pin" class="text-emerald-600 w-4 h-4 mr-2"></i>
+              Lahan Anda
+            </h3>
+            <button onclick="addLand()" class="px-4 py-2 rounded-2xl bg-emerald-50 text-emerald-700 font-bold text-xs hover:bg-emerald-100 transition flex items-center">
+              <i data-feather="plus" class="w-4 h-4 mr-1"></i>
+              Tambah
+            </button>
+          </div>
+
+          <!-- Primary Land Card -->
+          <div id="primary-land-card" class="premium-card rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-4 pb-4 border-b border-slate-100 gap-3">
+              <div class="flex-1">
+                <h3 id="land-name" class="font-bold text-slate-900 text-base mb-1">Lahan Utama</h3>
+                <p id="land-crop" class="text-sm text-slate-500">Tanaman Utama</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openEditLandModal(0)" class="text-slate-400 hover:text-slate-600 transition p-1">
+                  <i data-feather="edit-2" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteLandAtIndex(0)" class="text-red-400 hover:text-red-600 transition p-1">
+                  <i data-feather="trash-2" class="w-4 h-4"></i>
+                </button>
+                <span id="land-status" class="text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-slate-200">
+                  Nonaktif
+                </span>
+              </div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <div class="flex items-center space-x-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <i data-feather="droplet" class="text-blue-500 w-5 h-5"></i>
+                <div>
+                  <p class="text-xs text-slate-500 font-semibold uppercase mb-0.5">Kelembapan</p>
+                  <p id="ui-dash-moisture" class="font-bold text-slate-900">42%</p>
+                </div>
+              </div>
+              <div class="flex items-center space-x-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <i data-feather="thermometer" class="text-orange-500 w-5 h-5"></i>
+                <div>
+                  <p class="text-xs text-slate-500 font-semibold uppercase mb-0.5">Suhu</p>
+                  <p id="ui-dash-temp" class="font-bold text-slate-900">26°C</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div class="rounded-xl bg-slate-50 p-3 border border-slate-100 w-full sm:w-auto">
+                <p class="text-xs uppercase tracking-wide text-slate-500 mb-1">Koneksi Sensor</p>
+                <p id="sensor-status" class="font-bold text-slate-900">Tidak Terhubung</p>
+              </div>
+              <button id="btn-connect-sensor" onclick="connectSensor()" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+                <i data-feather="wifi" class="w-4 h-4"></i>
+                <span>Hubungkan Sensor</span>
+              </button>
+            </div>
+            <button id="btn-connect-sensor" onclick="connectSensor()" class="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+              <i data-feather="wifi" class="w-4 h-4"></i>
+              <span>Hubungkan Sensor</span>
+            </button>
+          </div>
+
+          <!-- Extra Land Cards Container -->
+          <div id="extra-land-cards" class="space-y-3"></div>
+
+          <!-- Weather Sensors Section -->
+          <div class="mt-6">
+            <h3 class="font-bold text-slate-900 text-base flex items-center mb-3">
+              <i data-feather="cloud" class="text-emerald-600 w-4 h-4 mr-2"></i>
+              Sensor Cuaca
+            </h3>
+            <div id="weather-sensors-settings" class="mb-3 text-sm text-slate-500">Pilih sensor yang tersedia pada perangkat Anda.</div>
+            <div id="weather-sensors-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+            <hr class="border-slate-100 mb-4">
+
+            <!-- Daily Missions Section -->
+            <h3 class="font-bold text-slate-900 text-base flex items-center mb-3">
+              <i data-feather="list" class="text-emerald-600 w-4 h-4 mr-2"></i>
+              Misi Harian
+            </h3>
+            <div id="missions-container" class="space-y-2"></div>
+          </div>
+
+          <!-- Alert Box -->
+          <div id="ui-alert-box" class="hidden-screen bg-red-50 rounded-xl p-5 flex flex-col shadow-sm border border-red-100">
+            <div class="flex items-center space-x-3 mb-3">
+              <i data-feather="alert-triangle" class="text-red-600 w-5 h-5"></i>
+              <h4 class="font-bold text-red-900 text-sm">Defisit Kelembapan</h4>
+            </div>
+            <p class="text-xs text-red-700 mb-4 leading-relaxed">Tanah terdeteksi kritis (< 30%). Intervensi hidrasi diperlukan.</p>
+            <button onclick="forcePumpOn()" class="bg-red-600 text-white px-3 py-2.5 rounded-xl font-bold text-sm hover:bg-red-700 transition">
+              Aktivasi Pompa
+            </button>
+          </div>
+        </div>
+
+        <div id="tab-irrigation" class="hidden-screen space-y-6">
+          <div class="premium-card rounded-2xl p-6">
+            <div class="flex justify-between items-center mb-8 pb-6 border-b border-slate-100">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base mb-1">Node Kontrol</h2>
+                <p class="text-sm text-slate-500">ID: TSINGHUA-IoT-01</p>
+              </div>
+              <span class="flex items-center text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+                <div class="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse"></div>
+                Online
+              </span>
+            </div>
+
+            <div class="mb-10">
+              <div class="flex justify-between items-end mb-3">
+                <span class="text-sm font-bold text-slate-600">Saturasi Lahan Aktual</span>
+                <span id="ui-ctrl-moisture" class="text-3xl font-bold text-slate-900 tabular-nums">42%</span>
+              </div>
+              <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                <div id="ui-ctrl-bar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 42%;"></div>
+              </div>
+              <p class="text-xs text-slate-400 mt-3 text-right font-semibold">Ambang Ideal: 40% - 65%</p>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-6 border-t border-slate-100 pt-6">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-base mb-1">Otomatisasi Sistem</h3>
+                  <p id="ui-mode-text" class="text-sm text-slate-500">Logika Terprogram Aktif</p>
+                </div>
+                
+                <button id="btn-toggle-mode" type="button" onclick="toggleMode()" class="w-16 h-9 rounded-full bg-emerald-500 relative transition-colors flex items-center justify-start" aria-label="Toggle otomatisasi">
+                  <span id="btn-toggle-knob" class="absolute left-1 top-1.5 block w-7 h-7 bg-white rounded-full shadow-md transition-transform translate-x-7"></span>
+                </button>
+              </div>
+
+              <button id="btn-pump" onclick="togglePump()" disabled class="w-full py-4 rounded-xl font-bold text-base transition-all bg-slate-100 text-slate-400 cursor-not-allowed">
+                Aktuator Terkunci (Mode Otomatis)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-archive" class="hidden-screen space-y-6">
+          <div class="premium-card rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base mb-1">Arsip Irigasi</h2>
+                <p class="text-sm text-slate-500">Riwayat sesi pompa on/off dengan timestamp, durasi, dan kelembapan.</p>
+              </div>
+            </div>
+            <div id="archive-list" class="space-y-3"></div>
+            <div id="archive-empty" class="text-slate-500 text-sm">Belum ada sesi irigasi tercatat.</div>
+          </div>
+        </div>
+
+        <div id="tab-log" class="hidden-screen space-y-6">
+          <div class="premium-card rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+              <div>
+                <h2 class="font-bold text-slate-900 text-base mb-1">Log Sistem</h2>
+                <p class="text-sm text-slate-500">Perubahan state real-time tercatat di sini untuk debugging dan monitoring.</p>
+              </div>
+            </div>
+            <div id="system-log" class="font-mono text-[13px] leading-6 h-[380px] overflow-y-auto bg-slate-950 text-slate-100 rounded-xl p-4 space-y-2"></div>
+          </div>
+        </div>
+
+      </main>
+
+      <nav class="absolute bottom-0 w-full bg-white border-t border-slate-100 px-6 py-4 flex justify-between items-center z-20">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center p-2 text-emerald-600 transition-all">
+          <i data-feather="bar-chart-2" class="w-6 h-6 mb-1.5"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wide">Data</span>
+        </button>
+        <button onclick="switchTab('irrigation')" id="nav-irrigation" class="nav-btn flex flex-col items-center p-2 text-slate-400 hover:text-slate-600 transition-all">
+          <i data-feather="sliders" class="w-6 h-6 mb-1.5"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wide">Kontrol</span>
+        </button>
+        <button onclick="switchTab('archive')" id="nav-archive" class="nav-btn flex flex-col items-center p-2 text-slate-400 hover:text-slate-600 transition-all">
+          <i data-feather="archive" class="w-6 h-6 mb-1.5"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wide">Arsip</span>
+        </button>
+        <button onclick="switchTab('log')" id="nav-log" class="nav-btn flex flex-col items-center p-2 text-slate-400 hover:text-slate-600 transition-all">
+          <i data-feather="terminal" class="w-6 h-6 mb-1.5"></i>
+          <span class="text-[10px] font-bold uppercase tracking-wide">Log</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    // Inisialisasi Ikon
+    feather.replace();
+
+    // STATE DATA SENSOR & AKUN
+    let state = {
+      // Account Info
+      account: {
+        name: '',
+        email: '',
+        password: ''
+      },
+      // Sensor Data
+      userName: 'Petani Agrikultur',
+      moisture: 42,
+      soilTemp: 26,
+      pumpStatus: 'off',
+      mode: 'auto',
+      sensorConnected: false,
+      xp: 0,
+      level: 'Petani pemula',
+      maxXp: 1000,
+      infraredPumpActive: false,
+      activePumpSession: null,
+      irrigationArchive: [],
+      systemLogs: [],
+      lands: [
+        { landName: 'Lahan Jagung', cropName: 'Zea mays (Jagung)', moisture: 66, temp: 26 }
+      ],
+      missions: [
+        { id: 1, title: 'Menanam bibit', xpReward: 50, completed: false },
+        { id: 2, title: 'Melakukan penyiraman', xpReward: 25, completed: false },
+        { id: 3, title: 'Mengikuti edukasi', xpReward: 20, completed: false },
+        { id: 4, title: 'Mengunggah foto tanaman', xpReward: 10, completed: false }
+      ]
+      ,
+      // Weather sensors available on the device - users can enable/disable
+      weatherSensors: [
+        { id: 'air_temp', label: 'Suhu Udara', unit: '°C', value: 27, enabled: true },
+        { id: 'air_humidity', label: 'Kelembapan Udara', unit: '%', value: 60, enabled: true },
+        { id: 'rainfall', label: 'Curah Hujan', unit: 'mm', value: 0, enabled: false },
+        { id: 'wind', label: 'Kecepatan Angin', unit: 'm/s', value: 1.2, enabled: false }
+      ]
+    };
+
+    let sensorInterval;
+
+    // FUNGSI NAVIGASI LAYAR
+    function showScreen(screenId) {
+      ['screen-splash', 'screen-onboarding', 'screen-signup', 'screen-setup-land', 'screen-auth', 'screen-main'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden-screen');
+      });
+      const target = document.getElementById(screenId);
+      if (target) target.classList.remove('hidden-screen');
+    }
+
+    // FUNGSI NAVIGASI TAB
+    function switchTab(tabId) {
+      // Sembunyikan semua konten tab
+      ['dashboard', 'irrigation', 'archive', 'log'].forEach(id => {
+        document.getElementById('tab-' + id)?.classList.add('hidden-screen');
+      });
+      document.getElementById('tab-' + tabId)?.classList.remove('hidden-screen');
+
+      // Update warna ikon navigasi
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-emerald-600');
+        btn.classList.add('text-slate-400');
+      });
+      const activeNav = document.getElementById('nav-' + tabId);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-400');
+        activeNav.classList.add('text-emerald-600');
+      }
+
+      if (tabId === 'archive') renderArchive();
+      if (tabId === 'log') renderSystemLog();
+    }
+
+    // FUNGSI NOTIFIKASI TOAST
+    function showToast(message) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').innerText = message;
+      
+      toast.classList.remove('hidden-screen');
+      setTimeout(() => toast.classList.remove('opacity-0'), 10); // Trigger transition
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.classList.add('hidden-screen'), 300);
+      }, 3000);
+    }
+
+    function showLoginError(message) {
+      const errorEl = document.getElementById('login-error');
+      if (!errorEl) return;
+      errorEl.innerText = message;
+      errorEl.classList.remove('hidden-screen');
+    }
+
+    function clearLoginError() {
+      const errorEl = document.getElementById('login-error');
+      if (!errorEl) return;
+      errorEl.innerText = '';
+      errorEl.classList.add('hidden-screen');
+    }
+
+    function syncAccountState() {
+      if (state.account && state.account.email) {
+        localStorage.setItem('tanixp_account', JSON.stringify(state.account));
+      }
+      localStorage.setItem('tanixp_userstate', JSON.stringify(state));
+    }
+
+    // FUNGSI LOGIN
+    function handleLogin(e) {
+      e.preventDefault();
+      clearLoginError();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+
+      if (!email || !password) {
+        showLoginError("Email dan kata sandi harus diisi.");
+        return;
+      }
+
+      const savedAccount = localStorage.getItem('tanixp_account');
+      if (!savedAccount) {
+        showLoginError("Akun tidak ditemukan. Silakan daftar terlebih dahulu.");
+        return;
+      }
+
+      const account = JSON.parse(savedAccount);
+      if (account.email !== email || account.password !== password) {
+        showLoginError("Email atau kata sandi salah.");
+        return;
+      }
+
+      const savedState = localStorage.getItem('tanixp_userstate');
+      if (savedState) {
+        Object.assign(state, JSON.parse(savedState));
+      }
+      state.userName = account.name;
+      state.account = account;
+      document.getElementById('header-username').innerText = account.name;
+
+      syncAccountState();
+      showScreen('screen-main');
+      switchTab('dashboard');
+      renderLandInfo();
+      renderMissions();
+      updateUI();
+      showToast(`Selamat kembali, ${account.name}!`);
+    }
+
+    // FUNGSI SIGNUP/DAFTAR
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-password').value.trim();
+
+      if (!name || !email || !password) {
+        showToast("Mohon lengkapi semua field.");
+        return;
+      }
+
+      if (password.length < 6) {
+        showToast("Kata sandi minimal 6 karakter.");
+        return;
+      }
+
+      // Simpan data akun
+      state.account.name = name;
+      state.account.email = email;
+      state.account.password = password;
+      state.userName = name;
+      
+      syncAccountState();
+      document.getElementById('header-username').innerText = name;
+      
+      showScreen('screen-setup-land');
+      showToast(`Selamat datang, ${name}! Siapkan lahan Anda.`);
+    }
+
+    // FUNGSI SETUP LAHAN PERTAMA
+    function handleSetupLand(e) {
+      e.preventDefault();
+      const landName = document.getElementById('setup-land-name').value.trim();
+      const cropName = document.getElementById('setup-crop-name').value.trim();
+
+      if (!landName || !cropName) {
+        showToast("Mohon lengkapi nama lahan dan tanaman.");
+        return;
+      }
+
+      // Update lahan pertama
+      state.lands[0].landName = landName;
+      state.lands[0].cropName = cropName;
+
+      syncAccountState();
+
+      showScreen('screen-main');
+      switchTab('dashboard');
+      renderLandInfo();
+      renderMissions();
+      updateUI();
+      showToast("Lahan berhasil didaftarkan! Sambungkan sensor untuk mulai.");
+    }
+
+    function connectSensor() {
+      state.sensorConnected = !state.sensorConnected;
+      if (state.sensorConnected) {
+        state.pumpStatus = 'off';
+        startSensorSimulation();
+        logSystemEvent('Sensor terhubung.', 'info');
+        showToast('Sensor berhasil terhubung. Sistem sekarang aktif.');
+      } else {
+        if (sensorInterval) clearInterval(sensorInterval);
+        if (state.pumpStatus === 'on') closePumpSession();
+        state.pumpStatus = 'off';
+        logSystemEvent('Sensor diputus, semua sesi pompa dihentikan.', 'warn');
+        showToast('Sensor diputus. Sistem sekarang nonaktif.');
+      }
+      renderLandInfo();
+      updateUI();
+      syncAccountState();
+    }
+
+    function addLand() {
+      const nextIndex = state.lands.length + 1;
+      const newLand = {
+        landName: `Lahan ${nextIndex}`,
+        cropName: 'Tanaman Baru',
+        moisture: 48,
+        temp: 25
+      };
+      state.lands.push(newLand);
+      syncAccountState();
+      showToast(`Lahan baru '${newLand.landName}' ditambahkan.`);
+      renderLandInfo();
+    }
+
+    function removeLand() {
+      if (state.lands.length <= 1) {
+        showToast('Anda harus memiliki minimal satu lahan.');
+        return;
+      }
+      // Hapus lahan terakhir (tambahan)
+      const removed = state.lands.pop();
+      syncAccountState();
+      showToast(`Lahan '${removed.landName}' dihapus.`);
+      renderLandInfo();
+    }
+
+    function deleteLandAtIndex(index) {
+      if (state.lands.length <= 1) {
+        showToast('Anda harus memiliki minimal satu lahan.');
+        return;
+      }
+      if (index >= 0 && index < state.lands.length) {
+        const removed = state.lands.splice(index, 1)[0];
+        syncAccountState();
+        showToast(`Lahan '${removed.landName}' berhasil dihapus.`);
+        renderLandInfo();
+      }
+    }
+
+    function renderLandInfo() {
+      // Update header with username
+      document.getElementById('header-username').innerText = state.userName;
+
+      const primary = state.lands[0] || { landName: 'Lahan Utama', cropName: 'Tanaman Utama', moisture: state.moisture, temp: state.soilTemp };
+      
+      // Update primary land card
+      document.getElementById('land-name').innerText = primary.landName;
+      document.getElementById('land-crop').innerText = primary.cropName;
+      document.getElementById('ui-dash-moisture').innerText = `${primary.moisture}%`;
+      document.getElementById('ui-dash-temp').innerText = `${primary.temp}°C`;
+      
+      // Update land status
+      const statusEl = document.getElementById('land-status');
+      if (statusEl) {
+        statusEl.innerText = state.sensorConnected ? 'Aktif' : 'Nonaktif';
+        statusEl.className = state.sensorConnected
+          ? 'text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-emerald-100'
+          : 'text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-slate-200';
+      }
+
+      const sensorBtn = document.getElementById('btn-connect-sensor');
+      if (sensorBtn) {
+        sensorBtn.disabled = false;
+        if (state.sensorConnected) {
+          sensorBtn.className = 'w-full px-4 py-3 rounded-lg bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition flex items-center justify-center gap-2';
+          sensorBtn.innerHTML = `<i data-feather="wifi-off" class="w-4 h-4"></i><span>Putuskan Sensor</span>`;
+        } else {
+          sensorBtn.className = 'w-full px-4 py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2';
+          sensorBtn.innerHTML = `<i data-feather="wifi" class="w-4 h-4"></i><span>Hubungkan Sensor</span>`;
+        }
+      }
+
+      // Render extra land cards
+      const extraContainer = document.getElementById('extra-land-cards');
+      extraContainer.innerHTML = '';
+      state.lands.slice(1).forEach((land, index) => {
+        const card = document.createElement('div');
+        card.className = 'premium-card rounded-2xl p-5';
+        const statusClass = state.sensorConnected
+          ? 'text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-emerald-100'
+          : 'text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-slate-200';
+        const buttonClass = state.sensorConnected
+          ? 'w-full px-4 py-3 rounded-lg bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition flex items-center justify-center gap-2'
+          : 'w-full px-4 py-3 rounded-lg bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 transition flex items-center justify-center gap-2';
+        const buttonText = state.sensorConnected ? 'Putuskan Sensor' : 'Hubungkan Sensor';
+        const buttonIcon = state.sensorConnected ? 'wifi-off' : 'wifi';
+
+        card.innerHTML = `
+          <div class="flex justify-between items-start mb-4 pb-4 border-b border-slate-100">
+            <div class="flex-1">
+              <h3 class="font-bold text-slate-900 text-base mb-1">${land.landName}</h3>
+              <p class="text-sm text-slate-500">${land.cropName}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openEditLandModal(${1 + index})" class="text-slate-400 hover:text-slate-600 transition p-1">
+                <i data-feather="edit-2" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteLandAtIndex(${1 + index})" class="text-red-400 hover:text-red-600 transition p-1">
+                <i data-feather="trash-2" class="w-4 h-4"></i>
+              </button>
+              <span class="${statusClass}">${state.sensorConnected ? 'Aktif' : 'Nonaktif'}</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="flex items-center space-x-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <i data-feather="droplet" class="text-blue-500 w-5 h-5"></i>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase mb-0.5">Kelembapan</p>
+                <p class="font-bold text-slate-900">${land.moisture}%</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
+              <i data-feather="thermometer" class="text-orange-500 w-5 h-5"></i>
+              <div>
+                <p class="text-xs text-slate-500 font-semibold uppercase mb-0.5">Suhu</p>
+                <p class="font-bold text-slate-900">${land.temp}°C</p>
+              </div>
+            </div>
+          </div>
+          <button onclick="connectSensor()" class="${buttonClass}">
+            <i data-feather="${buttonIcon}" class="w-4 h-4"></i>
+            <span>${buttonText}</span>
+          </button>
+        `;
+        extraContainer.appendChild(card);
+      });
+        // Render weather sensors UI if present
+        renderWeatherSensors();
+        feather.replace();
+    }
+
+    // Modal Edit Land State
+    let editLandIndex = -1;
+
+    function openEditLandModal(index) {
+      editLandIndex = index;
+      const land = state.lands[index];
+      document.getElementById('edit-land-name').value = land.landName;
+      document.getElementById('edit-crop-name').value = land.cropName;
+      document.getElementById('modal-edit-land').classList.remove('hidden-screen');
+      feather.replace();
+    }
+
+    function closeEditLandModal() {
+      document.getElementById('modal-edit-land').classList.add('hidden-screen');
+      editLandIndex = -1;
+    }
+
+    function handleEditLand(e) {
+      e.preventDefault();
+      const newLandName = document.getElementById('edit-land-name').value.trim();
+      const newCropName = document.getElementById('edit-crop-name').value.trim();
+
+      if (!newLandName || !newCropName) {
+        showToast("Mohon lengkapi nama lahan dan tanaman.");
+        return;
+      }
+
+      if (editLandIndex >= 0 && editLandIndex < state.lands.length) {
+        state.lands[editLandIndex].landName = newLandName;
+        state.lands[editLandIndex].cropName = newCropName;
+        syncAccountState();
+        showToast(`Lahan '${newLandName}' berhasil diubah.`);
+        renderLandInfo();
+        closeEditLandModal();
+      }
+    }
+    function renderMissions() {
+      const container = document.getElementById('missions-container');
+      container.innerHTML = '';
+      state.missions.forEach(mission => {
+        const missionCard = document.createElement('div');
+        missionCard.className = 'premium-card p-3 hover:shadow-md transition';
+        missionCard.innerHTML = `
+          <label class="flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="checkbox" ${mission.completed ? 'checked' : ''} onchange="toggleMission(${mission.id}, this.checked)" class="w-4 h-4" />
+              <div>
+                <p class="font-semibold text-slate-900 text-sm">${mission.title}</p>
+                <p class="text-xs text-slate-500 mt-0.5">+${mission.xpReward} XP</p>
+              </div>
+            </div>
+            <span class="text-xs font-bold ${mission.completed ? 'text-emerald-700' : 'text-slate-500'}">${mission.completed ? 'Selesai' : 'Belum'}</span>
+          </label>
+        `;
+        container.appendChild(missionCard);
+      });
+      feather.replace();
+    }
+
+    // FUNGSI MENYELESAIKAN MISI
+    function toggleMission(missionId, checked) {
+      const mission = state.missions.find(m => m.id === missionId);
+      if (!mission) return;
+      if (checked && !mission.completed) {
+        mission.completed = true;
+        state.xp += mission.xpReward;
+        showToast(`+${mission.xpReward} XP! "${mission.title}" selesai.`);
+      } else if (!checked && mission.completed) {
+        mission.completed = false;
+        state.xp = Math.max(0, state.xp - mission.xpReward);
+        showToast(`Misi "${mission.title}" dibuka kembali.`);
+      }
+      syncAccountState();
+      updateUI();
+      renderMissions();
+    }
+
+    // Render weather sensors and settings
+    function renderWeatherSensors() {
+      const container = document.getElementById('weather-sensors-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      state.weatherSensors.forEach(sensor => {
+        const card = document.createElement('div');
+        const enabledClass = sensor.enabled ? 'bg-white' : 'bg-slate-50 opacity-60';
+        card.className = `rounded-lg p-3 border border-slate-100 ${enabledClass}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-500 uppercase tracking-wide">${sensor.label}</p>
+              <p class="font-bold text-slate-900 text-lg mt-1">${sensor.enabled ? sensor.value + sensor.unit : '-'} </p>
+            </div>
+            <div class="text-sm text-slate-500">
+              <label class="inline-flex items-center gap-2">
+                <input type="checkbox" ${sensor.enabled ? 'checked' : ''} onchange="toggleWeatherSensor('${sensor.id}', this.checked)" />
+                <span class="text-xs">Tersedia</span>
+              </label>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      feather.replace();
+    }
+
+    function toggleWeatherSensor(sensorId, enabled) {
+      const s = state.weatherSensors.find(ws => ws.id === sensorId);
+      if (!s) return;
+      s.enabled = !!enabled;
+      syncAccountState();
+      renderWeatherSensors();
+    }
+
+    // FUNGSI KONTROL MODE (AUTO/MANUAL)
+    function toggleMode() {
+      state.mode = state.mode === 'auto' ? 'manual' : 'auto';
+      logSystemEvent(`Mode diubah menjadi ${state.mode.toUpperCase()}.`, 'info');
+      if (state.mode === 'manual' && state.pumpStatus === 'on' && !state.activePumpSession) {
+        startPumpSession();
+      }
+      syncAccountState();
+      updateUI();
+    }
+
+    // FUNGSI KONTROL POMPA (MANUAL)
+    function togglePump() {
+      if (state.mode === 'auto') return;
+      state.pumpStatus = state.pumpStatus === 'on' ? 'off' : 'on';
+      if (state.pumpStatus === 'on') {
+        startPumpSession();
+        logSystemEvent('Pompa manual dinyalakan.', 'info');
+      } else {
+        closePumpSession();
+        logSystemEvent('Pompa manual dimatikan.', 'info');
+      }
+      syncAccountState();
+      updateUI();
+    }
+
+    // FUNGSI PAKSA POMPA MENYALA DARI ALERT
+    function forcePumpOn() {
+      state.mode = 'manual';
+      if (state.pumpStatus !== 'on') {
+        state.pumpStatus = 'on';
+        startPumpSession();
+      }
+      logSystemEvent('Intervensi manual diaktifkan oleh pengguna.', 'warn');
+      syncAccountState();
+      showToast("Intervensi Manual Diaktifkan!");
+      updateUI();
+      switchTab('irrigation'); // Pindah tab ke kontrol
+    }
+
+    // FUNGSI UPDATE TAMPILAN DOM (Pengganti React Render)
+    function updateUI() {
+      // Pembulatan angka
+      const mVal = Math.round(state.moisture);
+
+      // Update Level dan XP Bar
+      document.getElementById('ui-level-name').innerText = state.level;
+      document.getElementById('ui-xp-text').innerText = `${state.xp}/${state.maxXp}`;
+      const xpPercentage = (state.xp / state.maxXp) * 100;
+      document.getElementById('ui-xp-bar').style.width = xpPercentage + '%';
+
+      // Update Tab Dashboard
+      document.getElementById('ui-dash-moisture').innerText = mVal + '%';
+      document.getElementById('ui-dash-temp').innerText = state.soilTemp + '°C';
+      
+      const statusEl = document.getElementById('land-status');
+      if (statusEl) {
+        statusEl.innerText = state.sensorConnected ? 'Aktif' : 'Nonaktif';
+        statusEl.className = state.sensorConnected
+          ? 'text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-emerald-100'
+          : 'text-xs bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full font-bold uppercase tracking-wide border border-slate-200';
+      }
+
+      const sensorStatusEl = document.getElementById('sensor-status');
+      if (sensorStatusEl) {
+        sensorStatusEl.innerText = state.sensorConnected ? 'Terhubung' : 'Tidak Terhubung';
+        sensorStatusEl.className = state.sensorConnected 
+          ? 'font-bold text-emerald-700' 
+          : 'font-bold text-slate-900';
+      }
+      
+      // Logika Peringatan Merah
+      const alertBox = document.getElementById('ui-alert-box');
+      if (mVal < 40 && state.pumpStatus === 'off') {
+        alertBox.classList.remove('hidden-screen');
+      } else {
+        alertBox.classList.add('hidden-screen');
+      }
+
+      // Update Tab Kontrol
+      document.getElementById('ui-ctrl-moisture').innerText = mVal + '%';
+      
+      const bar = document.getElementById('ui-ctrl-bar');
+      if (bar) bar.style.width = mVal + '%';
+      if (mVal < 30) { bar.className = "h-full transition-all duration-500 bg-red-500"; }
+      else if (mVal > 70) { bar.className = "h-full transition-all duration-500 bg-blue-500"; }
+      else { bar.className = "h-full transition-all duration-500 bg-emerald-500"; }
+
+      // Update Mode UI
+      const btnMode = document.getElementById('btn-toggle-mode');
+      const knobMode = document.getElementById('btn-toggle-knob');
+      const textMode = document.getElementById('ui-mode-text');
+      
+      if (state.mode === 'auto') {
+        btnMode.className = "w-16 h-9 rounded-full relative transition-colors flex items-center justify-start bg-emerald-500";
+        knobMode.className = "absolute left-1 top-1.5 block w-7 h-7 bg-white rounded-full shadow-md transition-transform translate-x-7";
+        textMode.innerText = "Logika Terprogram Aktif";
+      } else {
+        btnMode.className = "w-16 h-9 rounded-full relative transition-colors flex items-center justify-start bg-slate-300";
+        knobMode.className = "absolute left-1 top-1.5 block w-7 h-7 bg-white rounded-full shadow-md transition-transform translate-x-0";
+        textMode.innerText = "Intervensi Manual Aktif";
+      }
+
+      // Update Tombol Pompa
+      const btnPump = document.getElementById('btn-pump');
+      if (state.mode === 'auto') {
+        btnPump.disabled = true;
+        btnPump.innerText = "Aktuator Terkunci (Auto)";
+        btnPump.className = "w-full py-4 rounded-xl font-bold text-base transition-all bg-slate-100 text-slate-400 cursor-not-allowed";
+      } else {
+        btnPump.disabled = false;
+        if (state.pumpStatus === 'on') {
+          btnPump.innerText = "Hentikan Aliran Pompa";
+          btnPump.className = "w-full py-4 rounded-xl font-bold text-base transition-all bg-red-600 text-white hover:bg-red-700 shadow-md";
+        } else {
+          btnPump.innerText = "Jalankan Aliran Pompa";
+          btnPump.className = "w-full py-4 rounded-xl font-bold text-base transition-all bg-slate-900 text-white hover:bg-slate-800 shadow-md";
+        }
+      }
+      renderArchive();
+      renderSystemLog();
+    }
+
+    function startSensorSimulation() {
+      if (!state.sensorConnected) return;
+      if (sensorInterval) clearInterval(sensorInterval);
+      
+      sensorInterval = setInterval(() => {
+        // Logika penguapan natural
+        state.moisture -= (Math.random() * 1.5);
+
+        // Logika Otomatisasi AI
+        if (state.mode === 'auto') {
+          if (state.moisture < 30 && state.pumpStatus === 'off') {
+            state.pumpStatus = 'on';
+            startPumpSession();
+            logSystemEvent('Sistem mendeteksi kekeringan, irigasi otomatis menyala.', 'warn');
+            showToast("Sistem mendeteksi kekeringan. Irigasi menyala.");
+          } else if (state.moisture > 65 && state.pumpStatus === 'on') {
+            state.pumpStatus = 'off';
+            closePumpSession();
+            logSystemEvent('Saturasi tercapai, irigasi otomatis dihentikan.', 'info');
+            showToast("Saturasi tercapai. Irigasi dihentikan.");
+          }
+        }
+
+        // Efek penyiraman
+        if (state.pumpStatus === 'on') {
+          state.moisture += (Math.random() * 5 + 2);
+        }
+
+        // Pastikan nilai tidak keluar dari 0-100
+        state.moisture = Math.max(0, Math.min(100, state.moisture));
+
+        // Update weather sensors (simulasi) jika terhubung
+        state.weatherSensors.forEach(ws => {
+          if (!state.sensorConnected) return;
+          if (ws.id === 'air_temp') {
+            ws.value = Math.round((ws.value + (Math.random() * 2 - 1)) * 10) / 10;
+          } else if (ws.id === 'air_humidity') {
+            ws.value = Math.max(0, Math.min(100, Math.round((ws.value + (Math.random() * 3 - 1)) * 10) / 10));
+          } else if (ws.id === 'rainfall') {
+            if (Math.random() < 0.03) ws.value = Math.round((Math.random() * 5 + 0.5) * 10) / 10; else ws.value = 0;
+          } else if (ws.id === 'wind') {
+            ws.value = Math.round(Math.max(0, ws.value + (Math.random() * 1 - 0.5)) * 10) / 10;
+          }
+        });
+
+        renderWeatherSensors();
+
+        // Panggil render visual
+        updateUI();
+      }, 3000);
+    }
+
+    function formatDuration(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const remaining = seconds % 60;
+      return minutes > 0 ? `${minutes}m ${remaining}s` : `${remaining}s`;
+    }
+
+    function logSystemEvent(message, severity = 'info') {
+      const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      state.systemLogs.push({ time, message, severity });
+      if (state.systemLogs.length > 200) state.systemLogs.shift();
+      renderSystemLog();
+    }
+
+    function startPumpSession() {
+      if (state.activePumpSession) return;
+      state.activePumpSession = {
+        startedAt: new Date().toISOString(),
+        startedAtLabel: new Date().toLocaleString('id-ID', { hour12: false }),
+        moistureStart: Math.round(state.moisture),
+        moistureEnd: null,
+        durationSeconds: null
+      };
+    }
+
+    function closePumpSession() {
+      if (!state.activePumpSession) return;
+      const endAt = new Date();
+      const startedAt = new Date(state.activePumpSession.startedAt);
+      state.activePumpSession.moistureEnd = Math.round(state.moisture);
+      state.activePumpSession.durationSeconds = Math.max(0, Math.round((endAt - startedAt) / 1000));
+      state.activePumpSession.endedAtLabel = endAt.toLocaleTimeString('id-ID', { hour12: false });
+      state.irrigationArchive.unshift(state.activePumpSession);
+      if (state.irrigationArchive.length > 50) state.irrigationArchive.pop();
+      state.activePumpSession = null;
+      renderArchive();
+    }
+
+    function renderArchive() {
+      const list = document.getElementById('archive-list');
+      const empty = document.getElementById('archive-empty');
+      list.innerHTML = '';
+      if (!state.irrigationArchive.length) {
+        empty.classList.remove('hidden-screen');
+        return;
+      }
+      empty.classList.add('hidden-screen');
+      state.irrigationArchive.forEach((session, index) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4';
+        row.innerHTML = `
+          <div class="flex items-start justify-between gap-4 mb-3">
+            <div>
+              <h3 class="font-semibold text-slate-900">Sesi Pompa #${state.irrigationArchive.length - index}</h3>
+              <p class="text-xs text-slate-500 mt-1">Dimulai: ${session.startedAtLabel} · Berakhir: ${session.endedAtLabel || '-'} · Durasi: ${session.durationSeconds != null ? formatDuration(session.durationSeconds) : '-'}</p>
+            </div>
+            <span class="text-xs font-bold uppercase tracking-wide ${session.moistureEnd != null ? 'text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-full' : 'text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full'}">${session.moistureEnd != null ? 'Selesai' : 'Berlangsung'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-sm text-slate-600">
+            <div class="rounded-xl bg-white p-3 border border-slate-200">
+              <p class="text-[11px] uppercase tracking-[.2em] text-slate-400 mb-1">Moisture Awal</p>
+              <p class="font-bold text-slate-900">${session.moistureStart}%</p>
+            </div>
+            <div class="rounded-xl bg-white p-3 border border-slate-200">
+              <p class="text-[11px] uppercase tracking-[.2em] text-slate-400 mb-1">Moisture Akhir</p>
+              <p class="font-bold text-slate-900">${session.moistureEnd != null ? session.moistureEnd + '%' : '-'}</p>
+            </div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function renderSystemLog() {
+      const container = document.getElementById('system-log');
+      if (!container) return;
+      container.innerHTML = '';
+      state.systemLogs.forEach(log => {
+        const entry = document.createElement('div');
+        const severityClass = log.severity === 'error'
+          ? 'text-red-300 bg-red-950'
+          : log.severity === 'warn'
+            ? 'text-amber-200 bg-amber-950'
+            : 'text-slate-200 bg-slate-900';
+        entry.className = `rounded-md px-3 py-2 ${severityClass}`;
+        entry.innerHTML = `<span class="text-xs text-slate-400 mr-2">[${log.time}]</span>${log.message}`;
+        container.appendChild(entry);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    // LIFECYCLE AWAL: Check jika sudah pernah login sebelumnya
+    function initializeApp() {
+      const savedAccount = localStorage.getItem('tanixp_account');
+      const savedState = localStorage.getItem('tanixp_userstate');
+
+      if (savedAccount && savedState) {
+        // Restore account dan state, tetapi minta login lagi saat buka aplikasi
+        const account = JSON.parse(savedAccount);
+        Object.assign(state, JSON.parse(savedState));
+        state.userName = account.name;
+        document.getElementById('header-username').innerText = account.name;
+
+        setTimeout(() => {
+          showScreen('screen-auth');
+          const loginEmail = document.getElementById('login-email');
+          if (loginEmail) loginEmail.value = account.email || '';
+        }, 2500);
+        // Pastikan UI sinkron dengan state yang direstorasi
+        renderLandInfo();
+        renderMissions();
+        updateUI();
+      } else {
+        // First time user - tampilkan onboarding
+        setTimeout(() => {
+          showScreen('screen-onboarding');
+        }, 2500);
+      }
+      // Render persisted weather sensor settings
+      renderWeatherSensors();
+    }
+
+    // Jalankan initialization
+    initializeApp();
+  </script>
+</body>
+</html>
